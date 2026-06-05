@@ -131,7 +131,7 @@ class ConfluenceTraverser:
                 seen.add(display_name)
                 user_names.append(display_name)
 
-        return user_names
+        return sorted(user_names, key=str.casefold)
 
     @staticmethod
     def _is_read_permission(permission_name: str | None) -> bool:

@@ -23,6 +23,11 @@ class ConfluenceRepository:
     def __init__(self, session: Session):
         self.session = session
 
+    def _merge_changed_fields(self, entity: Any, data: dict[str, Any]) -> None:
+        for key, value in data.items():
+            if getattr(entity, key) != value:
+                setattr(entity, key, value)
+
     def start_sync_run(self, config_snapshot: dict[str, Any] | None = None) -> ConfluenceSyncRun:
         sync_run = ConfluenceSyncRun(status="running", config_snapshot=config_snapshot, metrics={})
         self.session.add(sync_run)
@@ -43,8 +48,7 @@ class ConfluenceRepository:
             select(ConfluenceUser).where(ConfluenceUser.confluence_account_id == data["confluence_account_id"])
         )
         if existing:
-            for key, value in data.items():
-                setattr(existing, key, value)
+            self._merge_changed_fields(existing, data)
             return existing
 
         entity = ConfluenceUser(**data)
@@ -57,8 +61,7 @@ class ConfluenceRepository:
             select(ConfluenceSpace).where(ConfluenceSpace.confluence_space_id == data["confluence_space_id"])
         )
         if existing:
-            for key, value in data.items():
-                setattr(existing, key, value)
+            self._merge_changed_fields(existing, data)
             return existing
 
         entity = ConfluenceSpace(**data)
@@ -71,8 +74,7 @@ class ConfluenceRepository:
             select(ConfluencePage).where(ConfluencePage.confluence_page_id == data["confluence_page_id"])
         )
         if existing:
-            for key, value in data.items():
-                setattr(existing, key, value)
+            self._merge_changed_fields(existing, data)
             return existing
 
         entity = ConfluencePage(**data)
@@ -85,8 +87,7 @@ class ConfluenceRepository:
             select(ConfluenceComment).where(ConfluenceComment.confluence_comment_id == data["confluence_comment_id"])
         )
         if existing:
-            for key, value in data.items():
-                setattr(existing, key, value)
+            self._merge_changed_fields(existing, data)
             return existing
 
         entity = ConfluenceComment(**data)
@@ -99,8 +100,7 @@ class ConfluenceRepository:
             select(ConfluenceAttachment).where(ConfluenceAttachment.confluence_attachment_id == data["confluence_attachment_id"])
         )
         if existing:
-            for key, value in data.items():
-                setattr(existing, key, value)
+            self._merge_changed_fields(existing, data)
             return existing
 
         entity = ConfluenceAttachment(**data)
@@ -112,7 +112,7 @@ class ConfluenceRepository:
         existing = self.session.scalar(select(ConfluenceLabel).where(ConfluenceLabel.label_name == label_name))
         if existing:
             if raw_payload is not None:
-                existing.raw_payload = raw_payload
+                self._merge_changed_fields(existing, {"raw_payload": raw_payload})
             return existing
 
         entity = ConfluenceLabel(label_name=label_name, raw_payload=raw_payload)
@@ -123,8 +123,7 @@ class ConfluenceRepository:
     def upsert_space_permission(self, data: dict[str, Any]) -> ConfluenceSpacePermission:
         existing = self._find_space_permission(data)
         if existing:
-            for key, value in data.items():
-                setattr(existing, key, value)
+            self._merge_changed_fields(existing, data)
             return existing
 
         entity = ConfluenceSpacePermission(**data)
@@ -135,8 +134,7 @@ class ConfluenceRepository:
     def upsert_page_permission(self, data: dict[str, Any]) -> ConfluencePagePermission:
         existing = self._find_page_permission(data)
         if existing:
-            for key, value in data.items():
-                setattr(existing, key, value)
+            self._merge_changed_fields(existing, data)
             return existing
 
         entity = ConfluencePagePermission(**data)
